@@ -1,0 +1,51 @@
+services:
+  netbootxyz:
+    # network_mode: host
+    container_name: netbootxyz
+    restart: unless-stopped
+    image: ghcr.io/netbootxyz/netbootxyz
+    ports: 
+      - 3000:3000  # optional, destination should match ${WEB_APP_PORT} variable above.
+      - 69:69/udp
+      - 8000:80  # optional, destination should match ${NGINX_PORT} variable above.
+    environment:
+      - MENU_VERSION=2.0.84 # optional
+      - NGINX_PORT=80 # optional
+      - WEB_APP_PORT=3000 # optional
+    volumes: 
+      - ./config:/config
+      - ./samba/netbootxyz-assets:/assets
+  samba:
+    container_name: samba
+    restart: unless-stopped
+    network_mode: host
+
+    #https://hub.docker.com/r/servercontainers/samba/tags
+    image: ghcr.io/servercontainers/samba:a3.19.0-s4.18.9-r0
+
+    environment:
+      MODEL: "TimeCapsule"
+      AVAHI_NAME: SambaServer
+      SAMBA_CONF_LOG_LEVEL: 3
+      #uncomment to disable optional services
+      #WSDD2_DISABLE: 1
+      #AVAHI_DISABLE: 1
+
+      #To generate a hashed password run the command below, just use the correct image tag
+      #I set the password to 'PasswordIsos' but you can change that with the command below
+      #You will be asked for the username and password
+      #docker run -ti --rm --entrypoint create-hash.sh ghcr.io/servercontainers/samba:a3.19.0-s4.18.9-r0
+      ACCOUNT_isos: "isos:1000:XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:8888A875EC219B6D0311D3EAE4119A26:[U          ]:LCT-69220258:"
+      #This sets the uid for the user
+      UID_isos: 8225
+
+      #Creates the group named "deez" with gid 8598
+      GROUP_deez: 8598
+
+      #makes users members of the "deez" group, use ',' to separate multiple groups
+      GROUPS_isos: deez
+
+      #creates a samba volume, your computer will show "isos", the path is configured under "volumes" below
+      SAMBA_VOLUME_CONFIG_isos: "[isos]; path=/mnt/isos; valid users = isos; guest ok = no; read only = no; browseable = yes"
+    volumes:
+      - ./samba:/mnt/isos

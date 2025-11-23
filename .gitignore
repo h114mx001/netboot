@@ -1,0 +1,16 @@
+.secrets/
+data/
+config/*
+
+# 2. Un-ignore the 'menus' folder so Git can look inside it
+!config/menus/
+
+# 3. Ignore everything inside 'menus' (like the 'remote' folder)
+config/menus/*
+
+# 4. Un-ignore the 'local' folder and its contents
+!config/menus/local/
+docker/samba/mnt/isos/netbootxyz-assets/win-pe/x64
+docker/samba/mnt/isos/windows/win-os/win11
+*.DS_Store
+*server exited unexpectedly
